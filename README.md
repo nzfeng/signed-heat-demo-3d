@@ -81,3 +81,19 @@ In addition to the mesh file, you can pass several arguments to the command line
 # Output
 
 Polyscope lets you inspect your solution on the interior of the domain by adding [_slice planes_](https://polyscope.run/features/slice_planes/). In this program, you can also contour your solution, and export isosurfaces as OBJ files.
+
+# User tips
+
+1. There are still several further obvious areas of performance improvement, described in the README of [signed-heat-3d](https://github.com/nzfeng/signed-heat-3d).
+
+2. Be aware of the method's dependency on meshing: for example, the resulting SDF will probably not look great if you only use a 2 x 2 x 2 grid (that's only 8 samples total of the SDF --- not enough to capture beyond the coarsest of details.)
+
+3. Relatedly, note that adaptive grid-based meshing has not yet been implemented, though the tetrahedral meshing _is_ adaptive (may be relevant if using this library for surface reconstruction in particular).
+
+<p align="center" width="100%">
+<img src="https://github.com/nzfeng/signed-heat-3d/blob/main/media/GridVsTetrahedral.png" width=50%/>
+</p>
+
+To gain an understanding of what this entails: in the above figure, the tet mesh discretization of the volumetric domain yields more faithful reconstruction than using a grid with a similar number of degrees of freedom (DOFs), since its DOFs are adapted to the input. A tet mesh can also be made to be constrained to the input shape boundary, enabling exact enforcement of zero set constraints. (On the other hand, the far-field accuracy of the SDF on the tet mesh is lower where tets are coarser.) Contributions to `signed-heat-3d` are welcome.
+
+4. The library also only uses standard marching cubes and marching tets to contour (extract) level set surfaces of the resulting SDF. Better reconstruction can be obtained by using e.g. dual contouring --- though it's totally possible to feed the results to any contouring algorithm of your choice, and contributions to the library itself are also welcome!
